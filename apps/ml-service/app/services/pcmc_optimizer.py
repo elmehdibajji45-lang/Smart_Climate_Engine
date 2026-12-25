@@ -64,7 +64,7 @@ def _find_species(catalog: List[Dict[str, Any]], query: Optional[str]) -> Dict[s
 
 
 def _estimate_delivery_months(project_type: str, candidate: dict, length_km: float) -> Optional[int]:
-    """Return deterministic delivery duration in months, or None when unknown."""
+    """Return a heuristic delivery duration estimate in months (not a guaranteed schedule), or None when unknown."""
     existing = candidate.get("estimated_duration_months")
     if existing is not None:
         return existing
@@ -72,7 +72,7 @@ def _estimate_delivery_months(project_type: str, candidate: dict, length_km: flo
         area = candidate.get("area_hectares")
         return max(3, round(3 + (area if area is not None else 2.5) * 1.5))
     if project_type == "road":
-        width = candidate.get("width_increase_m", 2.0)
+        width = candidate.get("road_width_increase_m", candidate.get("width_increase_m", 2.0))
         return max(4, round(4 + length_km * 2.5 + (width / 2.0)))
     if project_type == "metro":
         return max(12, round(12 + length_km * 4.0))
